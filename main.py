@@ -13,6 +13,8 @@ class Cell:
     sand.color = (200,200,100)
     water = Material()
     water.color = (10,10,255)
+    wall = Material
+    wall.color = (0,0,0)
     def __init__(self, x, y, mat):
         self.xpos = x
         self.ypos = y
@@ -65,8 +67,8 @@ pygame.init()
 WINDOW_WIDTH = 800
 WINDOW_HEIGHT = 600
 
-cell_width = 30
-cell_height = 30
+cell_width = 25
+cell_height = 25
 
 num_cells_horizontal = WINDOW_WIDTH // cell_width
 num_cells_vertical = WINDOW_HEIGHT // cell_height
@@ -74,6 +76,14 @@ num_cells_vertical = WINDOW_HEIGHT // cell_height
 cells = []
 for i in range(num_cells_vertical):
     cells.append([Cell(e*cell_width, i*cell_height, Cell.air) for e in range(num_cells_horizontal)])
+
+for cell in cells[0]:
+    cell.material = Cell.wall
+for cell in cells[-1]:
+    cell.material = Cell.wall
+for row in cells:
+    row[0].material = Cell.wall
+    row[-1].material = Cell.wall
 
 screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption("Pixel Game")
@@ -91,7 +101,9 @@ while running:
             mouse_pos = pygame.mouse.get_pos()
             grid_pos = get_cell_at_mouse(mouse_pos, cell_width, cell_height, num_cells_horizontal, num_cells_vertical)
             if grid_pos:
-                (cells[grid_pos[0]][grid_pos[1]]).material = Cell.sand
+                selected_cell = (cells[grid_pos[0]][grid_pos[1]])
+                if selected_cell.material != Cell.wall:
+                    selected_cell.material = Cell.sand
 
     render(cells)
     cells = physics(cells)
