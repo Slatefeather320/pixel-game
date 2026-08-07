@@ -1,6 +1,8 @@
 import pygame, random
 
 background_color = (40, 44, 52)
+outline_delta = 10
+outline_colour = (40 + outline_delta,44 + outline_delta ,52 + outline_delta)
 
 class Material:
     def __init__(self):
@@ -21,7 +23,6 @@ class Cell:
         self.material = mat
 
 def render(cells_grid):
-    outline_colour = (80,80,80)
     screen.fill(background_color)  #background
     for row in cells_grid:
         for cell in row:
@@ -59,6 +60,25 @@ def physics(old_grid):
                             (new_grid[ri + 1][ci + order[i]]).material = Cell.sand
                             (new_grid[ri][ci]).material = Cell.air
                             break
+            
+            if (old_grid[ri][ci]).material == Cell.water:
+                if (old_grid[ri + 1][ci]).material == Cell.air: 
+                    (new_grid[ri + 1][ci]).material = Cell.water
+                    (new_grid[ri][ci]).material = Cell.air
+                else:
+                    resolved =  False
+                    order = [[1,-1],[-1,1]][random.randint(0,1)]
+                    for i in range(0,2):
+                        if (old_grid[ri + 1][ci + order[i]]).material == Cell.air and not resolved:
+                            (new_grid[ri + 1][ci + order[i]]).material = Cell.water
+                            (new_grid[ri][ci]).material = Cell.air
+                            resolved = True
+                    if not resolved:
+                        for i in range(0,2):
+                            if (old_grid[ri][ci + order[i]]).material == Cell.air and (new_grid[ri][ci + order[i]]).material == Cell.air and not resolved:
+                                (new_grid[ri][ci + order[i]]).material = Cell.water
+                                (new_grid[ri][ci]).material = Cell.air
+                                resolved = True
 
     return new_grid
 
@@ -67,8 +87,8 @@ pygame.init()
 WINDOW_WIDTH = 800
 WINDOW_HEIGHT = 600
 
-cell_width = 25
-cell_height = 25
+cell_width = 10
+cell_height = 10
 
 num_cells_horizontal = WINDOW_WIDTH // cell_width
 num_cells_vertical = WINDOW_HEIGHT // cell_height
@@ -89,21 +109,24 @@ screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption("Pixel Game")
 
 clock = pygame.time.Clock()
-FPS = 10
+FPS = 60
 
-# 4. Main Game Loop
 running = True
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            mouse_pos = pygame.mouse.get_pos()
-            grid_pos = get_cell_at_mouse(mouse_pos, cell_width, cell_height, num_cells_horizontal, num_cells_vertical)
-            if grid_pos:
-                selected_cell = (cells[grid_pos[0]][grid_pos[1]])
-                if selected_cell.material != Cell.wall:
+    mouse_buttons = pygame.mouse.get_pressed()
+    if mouse_buttons[0] or mouse_buttons[2]:
+        mouse_pos = pygame.mouse.get_pos()
+        grid_pos = get_cell_at_mouse(mouse_pos, cell_width, cell_height, num_cells_horizontal, num_cells_vertical)  
+        if grid_pos:
+            selected_cell = cells[grid_pos[0]][grid_pos[1]]
+            if selected_cell.material != Cell.wall:
+                if mouse_buttons[0]:    # lmb
                     selected_cell.material = Cell.sand
+                elif mouse_buttons[2]:  # rmb
+                    selected_cell.material = Cell.water
 
     render(cells)
     cells = physics(cells)
