@@ -1,4 +1,4 @@
-import pygame
+import pygame, random
 
 background_color = (40, 44, 52)
 
@@ -11,6 +11,8 @@ class Cell:
     air.color = background_color
     sand = Material()
     sand.color = (200,200,100)
+    water = Material()
+    water.color = (10,10,255)
     def __init__(self, x, y, mat):
         self.xpos = x
         self.ypos = y
@@ -40,9 +42,22 @@ def physics(old_grid):
 
     for ri in range(0,num_cells_vertical -1):
         for ci in range(0,num_cells_horizontal):
-            if (old_grid[ri][ci]).material == Cell.sand and (old_grid[ri + 1][ci]).material == Cell.air: 
-                (new_grid[ri][ci]).material = Cell.air
-                (new_grid[ri + 1][ci]).material = Cell.sand 
+        #    if (old_grid[ri][ci]).material == Cell.sand and (old_grid[ri + 1][ci]).material == Cell.air: 
+        #        (new_grid[ri][ci]).material = Cell.air
+        #        (new_grid[ri + 1][ci]).material = Cell.sand 
+       
+            if (old_grid[ri][ci]).material == Cell.sand:
+                if (old_grid[ri + 1][ci]).material == Cell.air: 
+                    (new_grid[ri + 1][ci]).material = Cell.sand
+                    (new_grid[ri][ci]).material = Cell.air
+                else:
+                    order = [[1,-1],[-1,1]][random.randint(0,1)]
+                    for i in range(0,2):
+                        if (old_grid[ri + 1][ci + order[i]]).material == Cell.air:
+                            (new_grid[ri + 1][ci + order[i]]).material = Cell.sand
+                            (new_grid[ri][ci]).material = Cell.air
+                            break
+
     return new_grid
 
 pygame.init()
