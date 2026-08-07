@@ -1,0 +1,85 @@
+import pygame
+
+background_color = (40, 44, 52)
+
+class Material:
+    def __init__(self):
+        self.color = (0,0,0) 
+
+class Cell:
+    air = Material()
+    air.color = background_color
+    sand = Material()
+    sand.color = (200,200,100)
+    def __init__(self, x, y, mat):
+        self.xpos = x
+        self.ypos = y
+        self.material = mat
+
+def render(cells_grid):
+    outline_colour = (80,80,80)
+    screen.fill(background_color)  #background
+    for row in cells_grid:
+        for cell in row:
+            cell_rect = pygame.Rect(cell.xpos, cell.ypos, cell_width, cell_height)
+            pygame.draw.rect(screen, cell.material.color, cell_rect)
+            pygame.draw.rect(screen, outline_colour, cell_rect, 1)
+
+    pygame.display.flip()
+
+def get_cell_at_mouse(mouse_pos, cell_width, cell_height, num_cells_horizontal, num_cells_vertical):
+    mouse_x, mouse_y = mouse_pos
+    col = mouse_x // cell_width
+    row = mouse_y // cell_height
+    if 0 <= col < num_cells_horizontal and 0 <= row < num_cells_vertical:
+        return row, col
+    return None
+
+def physics(old_grid):
+    new_grid = [[Cell(cell.xpos, cell.ypos, cell.material) for cell in row] for row in old_grid]
+
+    for ri in range(0,num_cells_vertical -1):
+        for ci in range(0,num_cells_horizontal):
+            if (old_grid[ri][ci]).material == Cell.sand and (old_grid[ri + 1][ci]).material == Cell.air: 
+                (new_grid[ri][ci]).material = Cell.air
+                (new_grid[ri + 1][ci]).material = Cell.sand 
+    return new_grid
+
+pygame.init()
+
+WINDOW_WIDTH = 800
+WINDOW_HEIGHT = 600
+
+cell_width = 30
+cell_height = 30
+
+num_cells_horizontal = WINDOW_WIDTH // cell_width
+num_cells_vertical = WINDOW_HEIGHT // cell_height
+
+cells = []
+for i in range(num_cells_vertical):
+    cells.append([Cell(e*cell_width, i*cell_height, Cell.air) for e in range(num_cells_horizontal)])
+
+screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+pygame.display.set_caption("Pixel Game")
+
+clock = pygame.time.Clock()
+FPS = 10
+
+# 4. Main Game Loop
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            mouse_pos = pygame.mouse.get_pos()
+            grid_pos = get_cell_at_mouse(mouse_pos, cell_width, cell_height, num_cells_horizontal, num_cells_vertical)
+            if grid_pos:
+                (cells[grid_pos[0]][grid_pos[1]]).material = Cell.sand
+
+    render(cells)
+    cells = physics(cells)
+
+    clock.tick(FPS)
+pygame.quit()
