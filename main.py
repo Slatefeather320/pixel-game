@@ -77,6 +77,9 @@ def physics(old_grid):
                 if old_grid[ri+1][ci].material == Cell.air and not new_grid[ri][ci].anchored:
                     new_grid[ri][ci].material = Cell.air
                     new_grid[ri+1][ci].material = Cell.scaffolding
+                elif old_grid[ri+1][ci].material == Cell.water and not new_grid[ri][ci].anchored:
+                    new_grid[ri][ci].material = Cell.water
+                    new_grid[ri+1][ci].material = Cell.scaffolding
 
             if cur.material == Cell.sand:
                 if (old_grid[ri + 1][ci]).material == Cell.air: 
@@ -107,7 +110,7 @@ def physics(old_grid):
                     resolved =  False
                     order = [[1,-1],[-1,1]][random.randint(0,1)]
                     for i in range(0,2):
-                        if (old_grid[ri + 1][ci + order[i]]).material == Cell.air and not resolved:
+                        if (old_grid[ri + 1][ci + order[i]]).material == Cell.air and (new_grid[ri + 1][ci]).material == Cell.air and not resolved:
                             (new_grid[ri + 1][ci + order[i]]).material = Cell.water
                             (new_grid[ri][ci]).material = Cell.air
                             resolved = True
