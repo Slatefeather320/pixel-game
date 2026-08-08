@@ -53,13 +53,22 @@ def physics(old_grid):
                 if (old_grid[ri + 1][ci]).material == Cell.air: 
                     (new_grid[ri + 1][ci]).material = Cell.sand
                     (new_grid[ri][ci]).material = Cell.air
+                elif (old_grid[ri + 1][ci]).material == Cell.water: 
+                                    (new_grid[ri][ci]).material = Cell.water
+                                    (new_grid[ri+1][ci]).material = Cell.sand
                 else:
+                    resolved = False
                     order = [[1,-1],[-1,1]][random.randint(0,1)]
                     for i in range(0,2):
-                        if (old_grid[ri + 1][ci + order[i]]).material == Cell.air:
+                        if (old_grid[ri + 1][ci + order[i]]).material == Cell.air and not resolved:
                             (new_grid[ri + 1][ci + order[i]]).material = Cell.sand
                             (new_grid[ri][ci]).material = Cell.air
-                            break
+                            resolved = True
+                    for i in range(0,2):
+                         if (old_grid[ri + 1][ci + order[i]]).material == Cell.water and not resolved:
+                            (new_grid[ri + 1][ci + order[i]]).material = Cell.sand
+                            (new_grid[ri][ci]).material = Cell.water
+                            resolved = True                   
             
             if (old_grid[ri][ci]).material == Cell.water:
                 if (old_grid[ri + 1][ci]).material == Cell.air: 
@@ -87,8 +96,8 @@ pygame.init()
 WINDOW_WIDTH = 800
 WINDOW_HEIGHT = 600
 
-cell_width = 10
-cell_height = 10
+cell_width = 15
+cell_height = 15
 
 num_cells_horizontal = WINDOW_WIDTH // cell_width
 num_cells_vertical = WINDOW_HEIGHT // cell_height
